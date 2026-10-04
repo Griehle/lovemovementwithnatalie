@@ -38,12 +38,7 @@ const services = [
 
 export default function HomePage() {
   return (
-    <main className={`${display.className} flex-1 text-[#4f3434]`}>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `document.body.dataset.page="home"`,
-        }}
-      />
+    <main data-page="home" className={`${display.className} flex-1 text-[#4f3434]`}>
       <SetHomeChrome />
 
       <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 pb-24 pt-10 md:flex-row md:justify-center md:gap-8 md:pt-16">

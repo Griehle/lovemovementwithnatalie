@@ -8,11 +8,9 @@ export const SetHomeChrome = () => {
 
   useEffect(() => {
     setHeaderTheme('light')
-    document.body.dataset.page = 'home'
 
     return () => {
       setHeaderTheme(null)
-      delete document.body.dataset.page
     }
   }, [setHeaderTheme])
 

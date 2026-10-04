@@ -223,7 +223,7 @@ html[data-theme='light'] {
   opacity: initial;
 }
 
-body[data-page='home'] {
+body:has(main[data-page='home']) {
   background-color: #9d5a37;
   background-image: linear-gradient(
     180deg,
@@ -239,13 +239,13 @@ body[data-page='home'] {
   background-attachment: fixed;
 }
 
-body[data-page='home'] header,
-body[data-page='home'] header a,
-body[data-page='home'] header button,
-body[data-page='home'] header svg {
+body:has(main[data-page='home']) header,
+body:has(main[data-page='home']) header a,
+body:has(main[data-page='home']) header button,
+body:has(main[data-page='home']) header svg {
   color: #4f3434;
 }
 
-body[data-page='home'] footer {
+body:has(main[data-page='home']) footer {
   display: none;
 }
