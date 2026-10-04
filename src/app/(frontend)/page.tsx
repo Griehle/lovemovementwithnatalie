@@ -1,15 +1,8 @@
 import type { Metadata } from 'next'
 
 import { SetHomeChrome } from '@/components/HomePage/SetHomeChrome'
-import { Lancelot } from 'next/font/google'
 import Link from 'next/link'
 import React from 'react'
-
-const display = Lancelot({
-  weight: '400',
-  subsets: ['latin'],
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   title: 'Yoga, Movement & Astrology | Love Movement with Natalie',
@@ -38,7 +31,7 @@ const services = [
 
 export default function HomePage() {
   return (
-    <main data-page="home" className={`${display.className} flex-1 text-[#4f3434]`}>
+    <main data-page="home" className="flex-1 text-[#4f3434]">
       <SetHomeChrome />
 
       <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 pb-24 pt-10 md:flex-row md:justify-center md:gap-8 md:pt-16">
@@ -90,7 +83,7 @@ export default function HomePage() {
           </a>
           <p>Park City and Greater Salt Lake Valley, Utah</p>
         </div>
-        <div className="flex flex-col gap-3 font-sans text-base text-[#becdbc] md:items-end md:pt-1">
+        <div className="flex flex-col gap-3 text-base text-[#becdbc] md:items-end md:pt-1">
           <Link href="/about" className="underline underline-offset-4">
             About me.
           </Link>
