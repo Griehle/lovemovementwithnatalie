@@ -222,3 +222,30 @@ html[data-theme='dark'],
 html[data-theme='light'] {
   opacity: initial;
 }
+
+body[data-page='home'] {
+  background-color: #9d5a37;
+  background-image: linear-gradient(
+    180deg,
+    #f8eee6 0%,
+    #f4e3d4 14%,
+    #ecd2b6 30%,
+    #e0b48e 46%,
+    #d09568 60%,
+    #c17a4e 74%,
+    #a8643c 88%,
+    #9d5a37 100%
+  );
+  background-attachment: fixed;
+}
+
+body[data-page='home'] header,
+body[data-page='home'] header a,
+body[data-page='home'] header button,
+body[data-page='home'] header svg {
+  color: #4f3434;
+}
+
+body[data-page='home'] footer {
+  display: none;
+}
