@@ -11,6 +11,12 @@
 export const getMediaUrl = (url: string | null | undefined, cacheTag?: string | null): string => {
   if (!url) return ''
 
+  // Payload's file route reads from disk, which is empty on Vercel.
+  // The same files are deployed from public/media and served at /media.
+  if (url.startsWith('/api/media/file/')) {
+    url = `/media/${url.slice('/api/media/file/'.length)}`
+  }
+
   if (cacheTag && cacheTag !== '') {
     cacheTag = encodeURIComponent(cacheTag)
   }
