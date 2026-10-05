@@ -1,4 +1,5 @@
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
+import { postgresMediaStorage } from './postgresMediaStorage'
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { nestedDocsPlugin } from '@payloadcms/plugin-nested-docs'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
@@ -24,6 +25,8 @@ const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
   return doc?.slug ? `${url}/${doc.slug}` : url
 }
 
+const blobToken = process.env.BLOB_READ_WRITE_TOKEN
+
 export const plugins: Plugin[] = [
   vercelBlobStorage({
     alwaysInsertFields: true,
@@ -31,8 +34,12 @@ export const plugins: Plugin[] = [
     collections: {
       media: true,
     },
-    token: process.env.BLOB_READ_WRITE_TOKEN,
+    enabled: Boolean(blobToken),
+    token: blobToken,
   }),
+  // Blob storage is the production store once a token exists. Until then, keep
+  // uploads in Postgres so the live admin can accept new images.
+  ...(blobToken ? [] : [postgresMediaStorage()]),
   redirectsPlugin({
     collections: ['pages', 'posts'],
     overrides: {
