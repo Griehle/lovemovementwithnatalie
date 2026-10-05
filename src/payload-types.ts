@@ -201,7 +201,7 @@ export interface Page {
       | null;
     media?: (number | null) | Media;
   };
-  layout: (CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock)[];
+  layout: (HomePageBlock | CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock)[];
   meta?: {
     title?: string | null;
     /**
@@ -439,6 +439,34 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomePageBlock".
+ */
+export interface HomePageBlock {
+  portrait: number | Media;
+  welcomeHeading: string;
+  welcomeText: string;
+  services?:
+    | {
+        title: string;
+        detail: string;
+        url: string;
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  phone: string;
+  email: string;
+  location: string;
+  aboutLabel: string;
+  aboutUrl: string;
+  bookingLabel: string;
+  bookingUrl: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'homePage';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1076,6 +1104,7 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        homePage?: T | HomePageBlockSelect<T>;
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
@@ -1095,6 +1124,33 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomePageBlock_select".
+ */
+export interface HomePageBlockSelect<T extends boolean = true> {
+  portrait?: T;
+  welcomeHeading?: T;
+  welcomeText?: T;
+  services?:
+    | T
+    | {
+        title?: T;
+        detail?: T;
+        url?: T;
+        image?: T;
+        id?: T;
+      };
+  phone?: T;
+  email?: T;
+  location?: T;
+  aboutLabel?: T;
+  aboutUrl?: T;
+  bookingLabel?: T;
+  bookingUrl?: T;
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

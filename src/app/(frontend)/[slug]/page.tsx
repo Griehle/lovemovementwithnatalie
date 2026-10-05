@@ -7,6 +7,7 @@ import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
 import { homeStatic } from '@/endpoints/seed/home-static'
 
+import { HomePageBlockComponent } from '@/blocks/HomePage/Component'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
@@ -65,6 +66,18 @@ export default async function Page({ params: paramsPromise }: Args) {
   }
 
   const { hero, layout } = page
+  const homeBlock = layout?.find((block) => block.blockType === 'homePage')
+
+  if (homeBlock) {
+    return (
+      <>
+        <PageClient />
+        <PayloadRedirects disableNotFound url={url} />
+        {draft && <LivePreviewListener />}
+        <HomePageBlockComponent {...homeBlock} />
+      </>
+    )
+  }
 
   return (
     <article className="pt-16 pb-24">
@@ -88,7 +101,19 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     slug: decodedSlug,
   })
 
-  return generateMeta({ doc: page })
+  const meta = await generateMeta({ doc: page })
+
+  if (page?.layout?.some((block) => block.blockType === 'homePage')) {
+    return {
+      ...meta,
+      title: page.meta?.title || 'Yoga, Movement & Astrology | Love Movement with Natalie',
+      description:
+        page.meta?.description ||
+        'Astrology and palmistry worldwide, and private and group yoga in Salt Lake City, Utah.',
+    }
+  }
+
+  return meta
 }
 
 const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {
@@ -99,6 +124,7 @@ const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {
   const result = await payload.find({
     collection: 'pages',
     draft,
+    depth: 2,
     limit: 1,
     pagination: false,
     overrideAccess: draft,
