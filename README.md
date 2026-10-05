@@ -15,7 +15,7 @@ Website and CMS for Love Movement with Natalie, built on the [Payload CMS websit
 ## Prerequisites
 
 - [Bun](https://bun.sh) 1.x
-- Node.js 20.9+ (Next.js runs on Node)
+- Node.js 22+ (Next.js runs on Node; Vercel should use 22 or newer)
 - A running PostgreSQL server (local Herd/Homebrew Postgres works)
 
 ## Setup
@@ -130,15 +130,28 @@ If a database holds production data, set `push: false` in the Postgres adapter c
 
 No email adapter is configured. Emails (e.g. password resets, form notifications) are written to the console until one is added. See the [Payload email docs](https://payloadcms.com/docs/email/overview).
 
-## Production
+## Production (Vercel)
 
-```sh
-bun run build
-bun run payload migrate   # if you have migrations
-bun run start
-```
+The app is set up to deploy as one Next.js project. Vercel runs `bun run payload migrate && bun run build` (see `vercel.json`), which applies `src/migrations` before the production build. Local `bun dev` still pushes schema changes and does not run those migrations.
 
-Deploy as any Node.js/Next.js app (VPS, Vercel, Coolify, etc.). Set all required environment variables on the host, with `NEXT_PUBLIC_SERVER_URL` pointing at the public URL. See the [Payload deployment docs](https://payloadcms.com/docs/production/deployment).
+1. Create a Postgres database (Neon, or another database from the Vercel Marketplace) and a [Vercel Blob](https://vercel.com/docs/vercel-blob) store. Connect the Blob store to the project so `BLOB_READ_WRITE_TOKEN` is set.
+2. Set these environment variables for Production and Preview. They must be available at **build** time, not runtime only.
+
+   | Variable | Notes |
+   | --- | --- |
+   | `DATABASE_URL` | Pooled Postgres URL from the host. |
+   | `PAYLOAD_SECRET` | `openssl rand -hex 32`. Use a different value than local. |
+   | `CRON_SECRET` | Same. Vercel Cron sends it to `/api/payload-jobs/run`. |
+   | `PREVIEW_SECRET` | Same. |
+   | `NEXT_PUBLIC_SERVER_URL` | Production only: the public site URL, no trailing slash. Leave it unset on Preview so those deployments use `VERCEL_URL`. |
+   | `BLOB_READ_WRITE_TOKEN` | Added automatically when Blob is connected. |
+
+3. Push the repo and deploy. Node.js 22 or newer is required.
+4. Open `/admin` on the deployed site and create the first user. The production database starts empty; local content and files in `public/media` are not copied. Upload media again in production so files are stored in Blob.
+
+Uploads go straight to Blob (`clientUploads`), which avoids the 4.5 MB serverless request limit. Without `BLOB_READ_WRITE_TOKEN`, uploads stay on local disk for development.
+
+See the [Payload deployment docs](https://payloadcms.com/docs/production/deployment).
 
 ## Docker
 
