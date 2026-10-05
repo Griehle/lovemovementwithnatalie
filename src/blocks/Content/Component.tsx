@@ -4,7 +4,7 @@ import RichText from '@/components/RichText'
 
 import type { ContentBlock as ContentBlockProps } from '@/payload-types'
 
-import { Media } from '../../components/Media'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { CMSLink } from '../../components/Link'
 
 export const ContentBlock: React.FC<ContentBlockProps> = (props) => {
@@ -33,10 +33,11 @@ export const ContentBlock: React.FC<ContentBlockProps> = (props) => {
                 key={index}
               >
                 {image && typeof image === 'object' && (
-                  <Media
-                    className={richText ? 'mb-6' : undefined}
-                    imgClassName="w-full h-auto"
-                    resource={image}
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={getMediaUrl(image.url, image.updatedAt)}
+                    alt={image.alt || ''}
+                    className={cn('h-auto w-full', richText && 'mb-6')}
                   />
                 )}
 
