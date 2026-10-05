@@ -48,7 +48,7 @@ export const AdminBar: React.FC<{
 
   return (
     <div
-      className={cn(baseClass, 'py-2 bg-black text-white', {
+      className={cn(baseClass, 'border-b border-[#6b3a28] bg-[#ecd2b6] py-2 text-[#4f3434]', {
         block: show,
         hidden: !show,
       })}
@@ -56,11 +56,11 @@ export const AdminBar: React.FC<{
       <div className="container">
         <PayloadAdminBar
           {...adminBarProps}
-          className="py-2 text-white"
+          className="py-2 font-medium text-[#4f3434]"
           classNames={{
-            controls: 'font-medium text-white',
-            logo: 'text-white',
-            user: 'text-white',
+            controls: 'font-medium text-[#4f3434]',
+            logo: 'text-[#4f3434]',
+            user: 'text-[#4f3434]',
           }}
           cmsURL={getClientSideURL()}
           collectionSlug={collection}

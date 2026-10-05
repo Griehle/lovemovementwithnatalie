@@ -51,8 +51,10 @@ export const HomePageBlockComponent: React.FC<HomePageBlock> = ({
           />
         )}
         <div className="max-w-sm text-center md:text-left">
-          {welcomeHeading && <p className="text-[23px] leading-[1.5]">{welcomeHeading}</p>}
-          {welcomeText && <p className="mt-2 text-[18px] leading-[1.5]">{welcomeText}</p>}
+          {welcomeHeading && (
+            <p className="text-[23px] font-bold leading-[1.5]">{welcomeHeading}</p>
+          )}
+          {welcomeText && <p className="mt-2 text-[18px] font-normal leading-[1.5]">{welcomeText}</p>}
         </div>
       </section>
 
@@ -69,7 +71,9 @@ export const HomePageBlockComponent: React.FC<HomePageBlock> = ({
                 className="flex flex-col items-center text-center text-[23px] leading-[1.5] text-[#4f3434]"
               >
                 {service.title && (
-                  <span className="underline decoration-1 underline-offset-[6px]">{service.title}</span>
+                  <span className="font-bold underline decoration-1 underline-offset-[6px]">
+                    {service.title}
+                  </span>
                 )}
                 {service.detail && (
                   <span className="mt-3 underline decoration-1 underline-offset-[6px]">
@@ -90,7 +94,7 @@ export const HomePageBlockComponent: React.FC<HomePageBlock> = ({
         </section>
       )}
 
-      <section className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 pb-24 text-[#f8ede5] md:flex-row md:items-start md:justify-between md:px-16">
+      <section className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 pb-24 text-[#4f3434] md:flex-row md:items-start md:justify-between md:px-16">
         <div className="space-y-4 text-[23px] leading-[1.5]">
           {phone && (
             <a href={phoneHref(phone)} className="block w-fit underline underline-offset-4">
@@ -107,7 +111,7 @@ export const HomePageBlockComponent: React.FC<HomePageBlock> = ({
           )}
           {location && <p>{location}</p>}
         </div>
-        <div className="flex flex-col gap-3 text-base text-[#becdbc] md:items-end md:pt-1">
+        <div className="flex flex-col gap-3 text-base font-medium text-[#4f3434] md:items-end md:pt-1">
           {aboutLabel && aboutUrl && (
             <Link href={aboutUrl} className="underline underline-offset-4">
               {aboutLabel}
