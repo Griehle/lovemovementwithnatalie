@@ -1,0 +1,13 @@
+---
+description: Put every project change on its own review branch
+alwaysApply: true
+---
+
+# One branch per change
+
+Do not commit to `main`. Before editing this project, create and check out a new branch from the latest `main`.
+
+- Name the branch for the change, for example `fix/media-upload` or `style/light-terracotta-background`.
+- Keep one concern on the branch.
+- Commit the work on that branch.
+- Leave the pull request for the user to open after they review. Push the branch only when they ask.
