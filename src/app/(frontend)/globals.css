@@ -223,7 +223,8 @@ html[data-theme='light'] {
   opacity: initial;
 }
 
-body:has(main[data-page='home']) {
+body {
+  color: #4f3434;
   background-color: #9d5a37;
   background-image: linear-gradient(
     180deg,
@@ -239,10 +240,25 @@ body:has(main[data-page='home']) {
   background-attachment: fixed;
 }
 
-body:has(main[data-page='home']) header,
-body:has(main[data-page='home']) header a,
-body:has(main[data-page='home']) header button,
-body:has(main[data-page='home']) header svg {
+header,
+header a,
+header button,
+header svg {
+  color: #4f3434;
+}
+
+.prose,
+[data-theme='dark'] .prose {
+  --tw-prose-body: #4f3434;
+  --tw-prose-headings: #4f3434;
+  --tw-prose-lead: #4f3434;
+  --tw-prose-links: #4f3434;
+  --tw-prose-bold: #4f3434;
+  --tw-prose-counters: #4f3434;
+  --tw-prose-bullets: #4f3434;
+  --tw-prose-quotes: #4f3434;
+  --tw-prose-captions: #4f3434;
+  --tw-prose-code: #4f3434;
   color: #4f3434;
 }
 

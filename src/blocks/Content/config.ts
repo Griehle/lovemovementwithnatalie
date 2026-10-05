@@ -34,6 +34,12 @@ const columnFields: Field[] = [
     ],
   },
   {
+    name: 'image',
+    type: 'upload',
+    relationTo: 'media',
+    label: 'Image',
+  },
+  {
     name: 'richText',
     type: 'richText',
     editor: lexicalEditor({
