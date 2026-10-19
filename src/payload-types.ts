@@ -72,6 +72,8 @@ export interface Config {
     media: Media;
     categories: Category;
     users: User;
+    sliders: Slider;
+    flipbooks: Flipbook;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
@@ -94,6 +96,8 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    sliders: SlidersSelect<false> | SlidersSelect<true>;
+    flipbooks: FlipbooksSelect<false> | FlipbooksSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
@@ -201,7 +205,19 @@ export interface Page {
       | null;
     media?: (number | null) | Media;
   };
-  layout: (HomePageBlock | CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock)[];
+  layout: (
+    | CallToActionBlock
+    | ContentBlock
+    | MediaBlock
+    | SliderBlock
+    | FlipbookBlock
+    | VideoBlock
+    | ArchiveBlock
+    | FormBlock
+    | HtmlBlock
+    | ButtonBlock
+    | HomePageBlock
+  )[];
   meta?: {
     title?: string | null;
     /**
@@ -444,34 +460,6 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HomePageBlock".
- */
-export interface HomePageBlock {
-  portrait: number | Media;
-  welcomeHeading: string;
-  welcomeText: string;
-  services?:
-    | {
-        title: string;
-        detail: string;
-        url: string;
-        image: number | Media;
-        id?: string | null;
-      }[]
-    | null;
-  phone: string;
-  email: string;
-  location: string;
-  aboutLabel: string;
-  aboutUrl: string;
-  bookingLabel: string;
-  bookingUrl: string;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'homePage';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CallToActionBlock".
  */
 export interface CallToActionBlock {
@@ -525,8 +513,12 @@ export interface CallToActionBlock {
 export interface ContentBlock {
   columns?:
     | {
-        size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
-        image?: (number | null) | Media;
+        /**
+         * Four 1/4 columns fill one row. Six 1/6 columns fill one row. Mix widths as long as they add up to a full row.
+         */
+        size?:
+          | ('oneSixth' | 'oneQuarter' | 'oneThird' | 'half' | 'twoThirds' | 'threeQuarters' | 'fiveSixths' | 'full')
+          | null;
         richText?: {
           root: {
             type: string;
@@ -542,6 +534,23 @@ export interface ContentBlock {
           };
           [k: string]: unknown;
         } | null;
+        /**
+         * Optional. Add an image, video, slider, form, or a row. Text above still shows.
+         */
+        blocks?:
+          | (
+              | CallToActionBlock
+              | MediaBlock
+              | ArchiveBlock
+              | FormBlock
+              | SliderBlock
+              | FlipbookBlock
+              | VideoBlock
+              | HtmlBlock
+              | ButtonBlock
+              | ContentRowBlock
+            )[]
+          | null;
         enableLink?: boolean | null;
         link?: {
           type?: ('reference' | 'custom') | null;
@@ -806,6 +815,267 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SliderBlock".
+ */
+export interface SliderBlock {
+  slider: number | Slider;
+  autoplay?: boolean | null;
+  intervalSeconds?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'slider';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sliders".
+ */
+export interface Slider {
+  id: number;
+  /**
+   * Internal name, used to pick this slider in a page.
+   */
+  title: string;
+  slides?:
+    | {
+        image: number | Media;
+        heading?: string | null;
+        caption?: string | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FlipbookBlock".
+ */
+export interface FlipbookBlock {
+  flipbook: number | Flipbook;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'flipbook';
+}
+/**
+ * Upload a PDF here, then add it to a page with the Flipbook block.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "flipbooks".
+ */
+export interface Flipbook {
+  id: number;
+  title: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoBlock".
+ */
+export interface VideoBlock {
+  /**
+   * Paste the Vimeo link (including unlisted links).
+   */
+  url: string;
+  /**
+   * Short description of the video. Screen readers use it even when it is hidden.
+   */
+  title?: string | null;
+  showTitle?: boolean | null;
+  titlePosition?: ('above' | 'below') | null;
+  aspectRatio?: ('16/9' | '4/3' | '1/1' | '9/16') | null;
+  /**
+   * Maximum width. Height scales automatically to keep the aspect ratio.
+   */
+  size?: ('small' | 'medium' | 'large' | 'full') | null;
+  align?: ('left' | 'center' | 'right') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'video';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HtmlBlock".
+ */
+export interface HtmlBlock {
+  /**
+   * Pasted as-is onto the page. Script tags do not run; use an iframe embed code when a service offers one.
+   */
+  html: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'html';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ButtonBlock".
+ */
+export interface ButtonBlock {
+  link: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null);
+    url?: string | null;
+    label: string;
+    /**
+     * Choose how the link should be rendered.
+     */
+    appearance?: ('default' | 'outline') | null;
+  };
+  size?: ('sm' | 'default' | 'lg') | null;
+  align?: ('left' | 'center' | 'right') | null;
+  fullWidth?: boolean | null;
+  /**
+   * Leave empty to use the site default.
+   */
+  backgroundColor?: string | null;
+  /**
+   * Leave empty to use the site default.
+   */
+  textColor?: string | null;
+  /**
+   * Leave empty to use the size above.
+   */
+  fontSize?: number | null;
+  paddingY?: number | null;
+  paddingX?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'button';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContentRowBlock".
+ */
+export interface ContentRowBlock {
+  columns?:
+    | {
+        /**
+         * Four 1/4 columns fill one row. Six 1/6 columns fill one row. Mix widths as long as they add up to a full row.
+         */
+        size?:
+          | ('oneSixth' | 'oneQuarter' | 'oneThird' | 'half' | 'twoThirds' | 'threeQuarters' | 'fiveSixths' | 'full')
+          | null;
+        richText?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        /**
+         * Optional. Add an image, video, slider, form, or a row. Text above still shows.
+         */
+        blocks?:
+          | (
+              | CallToActionBlock
+              | MediaBlock
+              | ArchiveBlock
+              | FormBlock
+              | SliderBlock
+              | FlipbookBlock
+              | VideoBlock
+              | HtmlBlock
+              | ButtonBlock
+            )[]
+          | null;
+        enableLink?: boolean | null;
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null);
+          url?: string | null;
+          label: string;
+          /**
+           * Choose how the link should be rendered.
+           */
+          appearance?: ('default' | 'outline') | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contentRow';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomePageBlock".
+ */
+export interface HomePageBlock {
+  portrait: number | Media;
+  welcomeHeading: string;
+  welcomeText: string;
+  services?:
+    | {
+        title: string;
+        detail: string;
+        url: string;
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  phone: string;
+  email: string;
+  location: string;
+  aboutLabel: string;
+  aboutUrl: string;
+  bookingLabel: string;
+  bookingUrl: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'homePage';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
@@ -1015,6 +1285,14 @@ export interface PayloadLockedDocument {
         value: number | User;
       } | null)
     | ({
+        relationTo: 'sliders';
+        value: number | Slider;
+      } | null)
+    | ({
+        relationTo: 'flipbooks';
+        value: number | Flipbook;
+      } | null)
+    | ({
         relationTo: 'redirects';
         value: number | Redirect;
       } | null)
@@ -1107,12 +1385,17 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        homePage?: T | HomePageBlockSelect<T>;
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
+        slider?: T | SliderBlockSelect<T>;
+        flipbook?: T | FlipbookBlockSelect<T>;
+        video?: T | VideoBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
+        html?: T | HtmlBlockSelect<T>;
+        button?: T | ButtonBlockSelect<T>;
+        homePage?: T | HomePageBlockSelect<T>;
       };
   meta?:
     | T
@@ -1127,33 +1410,6 @@ export interface PagesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HomePageBlock_select".
- */
-export interface HomePageBlockSelect<T extends boolean = true> {
-  portrait?: T;
-  welcomeHeading?: T;
-  welcomeText?: T;
-  services?:
-    | T
-    | {
-        title?: T;
-        detail?: T;
-        url?: T;
-        image?: T;
-        id?: T;
-      };
-  phone?: T;
-  email?: T;
-  location?: T;
-  aboutLabel?: T;
-  aboutUrl?: T;
-  bookingLabel?: T;
-  bookingUrl?: T;
-  id?: T;
-  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1188,8 +1444,21 @@ export interface ContentBlockSelect<T extends boolean = true> {
     | T
     | {
         size?: T;
-        image?: T;
         richText?: T;
+        blocks?:
+          | T
+          | {
+              cta?: T | CallToActionBlockSelect<T>;
+              mediaBlock?: T | MediaBlockSelect<T>;
+              archive?: T | ArchiveBlockSelect<T>;
+              formBlock?: T | FormBlockSelect<T>;
+              slider?: T | SliderBlockSelect<T>;
+              flipbook?: T | FlipbookBlockSelect<T>;
+              video?: T | VideoBlockSelect<T>;
+              html?: T | HtmlBlockSelect<T>;
+              button?: T | ButtonBlockSelect<T>;
+              contentRow?: T | ContentRowBlockSelect<T>;
+            };
         enableLink?: T;
         link?:
           | T
@@ -1237,6 +1506,142 @@ export interface FormBlockSelect<T extends boolean = true> {
   form?: T;
   enableIntro?: T;
   introContent?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SliderBlock_select".
+ */
+export interface SliderBlockSelect<T extends boolean = true> {
+  slider?: T;
+  autoplay?: T;
+  intervalSeconds?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FlipbookBlock_select".
+ */
+export interface FlipbookBlockSelect<T extends boolean = true> {
+  flipbook?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoBlock_select".
+ */
+export interface VideoBlockSelect<T extends boolean = true> {
+  url?: T;
+  title?: T;
+  showTitle?: T;
+  titlePosition?: T;
+  aspectRatio?: T;
+  size?: T;
+  align?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HtmlBlock_select".
+ */
+export interface HtmlBlockSelect<T extends boolean = true> {
+  html?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ButtonBlock_select".
+ */
+export interface ButtonBlockSelect<T extends boolean = true> {
+  link?:
+    | T
+    | {
+        type?: T;
+        newTab?: T;
+        reference?: T;
+        url?: T;
+        label?: T;
+        appearance?: T;
+      };
+  size?: T;
+  align?: T;
+  fullWidth?: T;
+  backgroundColor?: T;
+  textColor?: T;
+  fontSize?: T;
+  paddingY?: T;
+  paddingX?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContentRowBlock_select".
+ */
+export interface ContentRowBlockSelect<T extends boolean = true> {
+  columns?:
+    | T
+    | {
+        size?: T;
+        richText?: T;
+        blocks?:
+          | T
+          | {
+              cta?: T | CallToActionBlockSelect<T>;
+              mediaBlock?: T | MediaBlockSelect<T>;
+              archive?: T | ArchiveBlockSelect<T>;
+              formBlock?: T | FormBlockSelect<T>;
+              slider?: T | SliderBlockSelect<T>;
+              flipbook?: T | FlipbookBlockSelect<T>;
+              video?: T | VideoBlockSelect<T>;
+              html?: T | HtmlBlockSelect<T>;
+              button?: T | ButtonBlockSelect<T>;
+            };
+        enableLink?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+              appearance?: T;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HomePageBlock_select".
+ */
+export interface HomePageBlockSelect<T extends boolean = true> {
+  portrait?: T;
+  welcomeHeading?: T;
+  welcomeText?: T;
+  services?:
+    | T
+    | {
+        title?: T;
+        detail?: T;
+        url?: T;
+        image?: T;
+        id?: T;
+      };
+  phone?: T;
+  email?: T;
+  location?: T;
+  aboutLabel?: T;
+  aboutUrl?: T;
+  bookingLabel?: T;
+  bookingUrl?: T;
   id?: T;
   blockName?: T;
 }
@@ -1410,6 +1815,50 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sliders_select".
+ */
+export interface SlidersSelect<T extends boolean = true> {
+  title?: T;
+  slides?:
+    | T
+    | {
+        image?: T;
+        heading?: T;
+        caption?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "flipbooks_select".
+ */
+export interface FlipbooksSelect<T extends boolean = true> {
+  title?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

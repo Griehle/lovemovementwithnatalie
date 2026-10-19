@@ -6,6 +6,11 @@ import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { searchPlugin } from '@payloadcms/plugin-search'
 import { Plugin } from 'payload'
+import { layoutPlugin } from 'payload-page-layout'
+import { CallToAction } from '@/blocks/CallToAction/config'
+import { MediaBlock } from '@/blocks/MediaBlock/config'
+import { Archive } from '@/blocks/ArchiveBlock/config'
+import { FormBlock } from '@/blocks/Form/config'
 import { revalidateRedirects } from '@/hooks/revalidateRedirects'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
@@ -28,6 +33,11 @@ const generateURL: GenerateURL<Post | Page> = ({ doc }) => {
 const blobToken = process.env.BLOB_READ_WRITE_TOKEN
 
 export const plugins: Plugin[] = [
+  layoutPlugin({
+    collections: ['pages'],
+    linkRelationTo: ['pages', 'posts'],
+    extraBlocks: [CallToAction, MediaBlock, Archive, FormBlock],
+  }),
   vercelBlobStorage({
     alwaysInsertFields: true,
     clientUploads: true,

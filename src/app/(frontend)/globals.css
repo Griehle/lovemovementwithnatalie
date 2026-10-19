@@ -26,6 +26,7 @@
 
 @plugin "@tailwindcss/typography";
 
+@source "../../../node_modules/payload-page-layout/src";
 @source inline("lg:col-span-4");
 @source inline("lg:col-span-6");
 @source inline("lg:col-span-8");
@@ -233,15 +234,17 @@ body {
   line-height: 1.5;
 }
 
-a {
-  color: #4f3434;
-  font-weight: 500;
-}
+@layer base {
+  a {
+    color: #4f3434;
+    font-weight: 500;
+  }
 
-a:not(:has(img)) {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+  a:not(:has(img)):not([class*='bg-primary']) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
 }
 
 h1,
