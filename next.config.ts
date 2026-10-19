@@ -53,6 +53,7 @@ const nextConfig: NextConfig = {
 
     return webpackConfig
   },
+  transpilePackages: ['payload-page-layout'],
   reactStrictMode: true,
   redirects,
   turbopack: {

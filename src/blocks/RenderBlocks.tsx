@@ -1,52 +1,40 @@
-import React, { Fragment } from 'react'
+import React from 'react'
+import { RenderBlocks as LayoutRenderBlocks, type LayoutBlock } from 'payload-page-layout/rsc'
 
 import type { Page } from '@/payload-types'
 
 import { ArchiveBlock } from '@/blocks/ArchiveBlock/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
-import { ContentBlock } from '@/blocks/Content/Component'
 import { FormBlock } from '@/blocks/Form/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
+import { CMSLink } from '@/components/Link'
+import RichText from '@/components/RichText'
+
+// The layout renderer hands every block its render slots (functions). Those cannot cross into
+// client components such as the form, so host blocks only receive their own data.
+const hostBlock = <P extends object>(Block: React.ComponentType<P>): React.FC<Record<string, unknown>> => {
+  const Wrapped: React.FC<Record<string, unknown>> = (props) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { renderLink, renderRichText, blockComponents, nested, enableGutter, ...rest } = props
+    return <Block {...(rest as P)} />
+  }
+  return Wrapped
+}
 
 const blockComponents = {
-  archive: ArchiveBlock,
-  content: ContentBlock,
-  cta: CallToActionBlock,
-  formBlock: FormBlock,
-  mediaBlock: MediaBlock,
+  archive: hostBlock(ArchiveBlock as React.ComponentType<object>),
+  cta: hostBlock(CallToActionBlock as React.ComponentType<object>),
+  formBlock: hostBlock(FormBlock as React.ComponentType<object>),
+  mediaBlock: hostBlock(MediaBlock as React.ComponentType<object>),
 }
 
 export const RenderBlocks: React.FC<{
   blocks: Page['layout'][0][]
-}> = (props) => {
-  const { blocks } = props
-
-  const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
-
-  if (hasBlocks) {
-    return (
-      <Fragment>
-        {blocks.map((block, index) => {
-          const { blockType } = block
-
-          if (blockType && blockType in blockComponents) {
-            const Block = blockComponents[blockType as keyof typeof blockComponents] as React.FC<
-              { disableInnerContainer?: boolean } & Record<string, unknown>
-            >
-
-            if (Block) {
-              return (
-                <div className="my-16" key={index}>
-                  <Block {...block} disableInnerContainer />
-                </div>
-              )
-            }
-          }
-          return null
-        })}
-      </Fragment>
-    )
-  }
-
-  return null
-}
+}> = ({ blocks }) => (
+  <LayoutRenderBlocks
+    blocks={blocks as unknown as LayoutBlock[]}
+    blockComponents={blockComponents}
+    renderLink={CMSLink}
+    renderRichText={RichText}
+  />
+)
