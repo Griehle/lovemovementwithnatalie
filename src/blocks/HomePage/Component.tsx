@@ -42,6 +42,13 @@ export const HomePageBlockComponent: React.FC<HomePageBlock> = ({
 }) => {
   const portraitMedia = mediaSrc(portrait)
 
+  // The first service that actually renders an image is the page's Largest Contentful Paint
+  // element. A service without a link, or without an image, renders nothing there, so index 0 is
+  // not always the right one.
+  const firstServiceImageIndex = Array.isArray(services)
+    ? services.findIndex((service) => service.url && mediaSrc(service.image))
+    : -1
+
   return (
     <main data-page="home" className="flex-1 text-[#4f3434]">
       <SetHomeChrome />
@@ -98,10 +105,10 @@ export const HomePageBlockComponent: React.FC<HomePageBlock> = ({
                     // Displayed at h-44/h-52 (about 176-190px wide), so ask for no more than that.
                     sizes="190px"
                     quality={70}
-                    // The first service image is the page's Largest Contentful Paint element, so
-                    // load it eagerly with high priority (and a preload) instead of lazily.
-                    priority={index === 0}
-                    fetchPriority={index === 0 ? 'high' : undefined}
+                    // The first rendered service image is the LCP element, so load it eagerly with
+                    // high priority (and a preload) instead of lazily.
+                    priority={index === firstServiceImageIndex}
+                    fetchPriority={index === firstServiceImageIndex ? 'high' : undefined}
                     className={imageClassNames[index] || 'mt-6 h-48 w-auto'}
                   />
                 )}
