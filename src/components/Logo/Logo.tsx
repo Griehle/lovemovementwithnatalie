@@ -17,8 +17,8 @@ export const Logo = (props: Props) => {
     /* eslint-disable @next/next/no-img-element */
     <img
       alt="Love Movement with Natalie"
-      width={1024}
-      height={700}
+      width={320}
+      height={219}
       loading={loading}
       fetchPriority={priority}
       decoding="async"

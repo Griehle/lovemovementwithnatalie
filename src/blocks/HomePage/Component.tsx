@@ -1,6 +1,7 @@
 import { SetHomeChrome } from '@/components/HomePage/SetHomeChrome'
 import type { HomePageBlock, Media } from '@/payload-types'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
+import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 
@@ -9,9 +10,13 @@ const imageClassNames = ['mt-6 h-44 w-auto', 'mt-4 h-52 w-auto']
 const mediaSrc = (media: number | Media | null | undefined) => {
   if (!media || typeof media !== 'object') return null
 
+  if (!media.url) return null
+
   return {
     alt: media.alt || '',
     src: getMediaUrl(media.url, media.updatedAt),
+    width: media.width || 600,
+    height: media.height || 600,
   }
 }
 
@@ -43,10 +48,14 @@ export const HomePageBlockComponent: React.FC<HomePageBlock> = ({
 
       <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-6 pb-24 pt-10 md:flex-row md:justify-center md:gap-8 md:pt-16">
         {portraitMedia && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={portraitMedia.src}
             alt={portraitMedia.alt}
+            width={portraitMedia.width}
+            height={portraitMedia.height}
+            sizes="138px"
+            quality={80}
+            priority
             className="h-[138px] w-[138px] shrink-0 rounded-full object-cover"
           />
         )}
@@ -81,10 +90,13 @@ export const HomePageBlockComponent: React.FC<HomePageBlock> = ({
                   </span>
                 )}
                 {image && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <Image
                     src={image.src}
                     alt={image.alt}
+                    width={image.width}
+                    height={image.height}
+                    sizes="(max-width: 768px) 70vw, 280px"
+                    quality={80}
                     className={imageClassNames[index] || 'mt-6 h-48 w-auto'}
                   />
                 )}
