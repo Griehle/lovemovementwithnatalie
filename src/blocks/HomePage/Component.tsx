@@ -95,8 +95,9 @@ export const HomePageBlockComponent: React.FC<HomePageBlock> = ({
                     alt={image.alt}
                     width={image.width}
                     height={image.height}
-                    sizes="(max-width: 768px) 70vw, 280px"
-                    quality={80}
+                    // Displayed at h-44/h-52 (about 176-190px wide), so ask for no more than that.
+                    sizes="190px"
+                    quality={70}
                     className={imageClassNames[index] || 'mt-6 h-48 w-auto'}
                   />
                 )}

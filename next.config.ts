@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
         pathname: '/media/**',
       },
     ],
-    qualities: [80],
+    qualities: [70, 80],
     // Skip the 3840px candidate: nothing on the site is displayed wider than ~1400 CSS pixels.
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     remotePatterns: [
