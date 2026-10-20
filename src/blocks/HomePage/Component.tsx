@@ -98,6 +98,10 @@ export const HomePageBlockComponent: React.FC<HomePageBlock> = ({
                     // Displayed at h-44/h-52 (about 176-190px wide), so ask for no more than that.
                     sizes="190px"
                     quality={70}
+                    // The first service image is the page's Largest Contentful Paint element, so
+                    // load it eagerly with high priority (and a preload) instead of lazily.
+                    priority={index === 0}
+                    fetchPriority={index === 0 ? 'high' : undefined}
                     className={imageClassNames[index] || 'mt-6 h-48 w-auto'}
                   />
                 )}
